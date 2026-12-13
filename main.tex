@@ -1,0 +1,1023 @@
+% !TEX program = xelatex
+% !TEX encoding = UTF-8
+\documentclass[xelatex,a4paper,10pt,ja=standard]{bxjsarticle}
+\input{header}
+
+% 表紙の設定
+\settitlepage
+  {2025年度}                    % 年度
+  {福井大学}                    % 大学名
+  {工学研究科}                  % 研究科名
+  {修士論文}                    % 文書種別
+  {SEAを用いた4脚ロボットの\\胴部外力と接触点推定}  % 日本語タイトル
+  {Estimation of Body External Forces and Contact Points for a Quadruped Robot Using SEA}  % 英語タイトル
+  {2026年2月10日}                % 提出日
+  {武野駿斗}                        % 氏名
+  {24720143}                        % 学籍番号
+
+% 指導教員情報
+\supervisor{梅本和希}{准教授}
+
+% 学部・コース情報
+\renewcommand{\thefaculty}{福井大学工学研究科}
+\renewcommand{\thecourse}{安全社会基盤工学専攻 機械設計工学コース}
+
+\begin{document}
+
+\maketitlepage
+
+%-----------------目次-----------------
+\noheadergeometry
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\normalgeometry
+
+%-----------------本文-----------------
+% 本文ページはアラビア数字
+\pagenumbering{arabic}
+\section{緒言} %章
+
+\subsection{研究背景} %1.1
+\large{
+近年，4脚ロボットは災害現場，山岳地域，介護支援などの様々な場面において，
+人間に代わって困難な環境を移動し，作業できるプラットフォームとして注目を
+集めている．\cite{0,1,2,3}
+ロボットを扱う際，多くの場面で高い安全性が求められている．
+しかし，ロボットの剛性が高い場合，人間や環境との接触時に大きな危険を伴う．
+そのためロボットは柔軟性を持っていることが望ましい．
+また，困難な環境下では脚先だけでなく胴体や脚部全体が不規則な物体に接触す
+る可能性があり，それらの接触力を正確に推定・制御することが安定した歩行や
+環境適応に不可欠である．
+この課題を解決できるデバイスが直列弾性アクチュエータ（以下，SEA：Series 
+Elastic Actuator）である．
+SEAは弾性体を付加したアクチュエータであり柔軟性を有し，弾性体の伸びから
+力を推定できる．\cite{4,5}
+一般的に，脚型ロボットがさまざまな地形を走破するためには，環境に関する
+情報を取得する必要がある．脚先が地面から受ける力覚情報や，胴部外力と
+その接触点は，ロボット動作時において，接触や障害物を認識するための重要な情報となる．
+これまで，力の検出には，おもに力センサが使用されて
+きた．しかし，脚先においては，取り付けられた力センサの保護は困難であり，
+破損する恐れがあるといった問題が考えられ，胴部においては胴体全体にセンサを
+配置するのは困難である上高いコストがかかるため，未知力を正確に検出することは困難である．
+そこで，SEAを用いた4脚ロボットの未知力，その接触点の推定を行うことで
+4脚ロボット動作時に加わる未知力をセンサレスで把握することができるため，
+ロボット動作時の安全性が高まり，
+これまで以上に様々な場面でのロボットの活躍を期待できる．}
+% \subsection{研究課題} %1.1.1
+% \subsection{} %1.1.2
+
+
+\subsection{研究課題}
+\large{
+SEAは弾性体の伸びによって力の推定が可能であるが，本研究のSEAの弾性体はゴムを
+使用したため，ゴムの非線形弾性を考慮して実験を行う必要がある．
+SEAに関する先行研究においては，機械的な設計\cite{6,7}やSEAを組み込んだ制御
+装置の設計\cite{8}などが成され，SEAを用いたロボットマニピュレータの力推定や
+制御に関しても同様にこれまでに多くの研究が成されてきた\cite{9}．
+しかし，ゴムの非弾性特性を考慮したロボットマニピュレータの力推定の研究は行わ
+れていない．
+また，SEAによる弾性計測から未知力推定をする研究は行われてきた\cite{10}が，
+3リンクロボットマニピュレータのシステムでの利用に留まっており，4脚ロボットの
+ような複数のSEAを組み合わせた複雑なロボットシステムにおける力推定は現状検討
+されていないため，4脚ロボットにおける，各脚の脚先反力および胴体部に加わる未
+知力推定に関する研究は不足している．また，接触点推定の分野においても，マニピュレータにおける接触点を求める先行研究\cite{11}や，
+トルクセンサを使用した接触点推定に関する研究\cite{12}は行われてきたが，センサレスでロボット
+胴体の接触点を推定する研究は行われていない．そのため，本研究の課題としては，非線形弾性
+を有するゴムの特性を考慮したSEAを使用した力推定をすることと，多数のSEAを備えた
+4脚ロボットにおける脚先反力および胴体部に加わる未知力とその接触点をセンサレスで
+推定を行うことである．
+%以上の新規性を有する本研究は，SEA を用いた 4 脚ロボットの力推定・接触点
+%推定技術に貢献することを目的とする．
+}
+
+\subsection{研究目的}
+\large{本研究では，SEAを搭載した4脚ロボットを新たに開発し，さらにSEAを
+用いてロボットの脚先に加わる力，胴体部に加わる力とその接触点を力覚センサを
+使用することなく推定する．
+本研究では力の推定のために外乱オブザーバを用いる．
+推定を行う上で弾性体の角度変化とトルクの関係を示す弾性係数を使用する．
+この弾性係数はSEAの弾性特性を測定することで求める．
+未知力推定結果と実際の力の比較のため力覚センサを取り付け，推定値と実測値を比較して
+有効性を検証する．さらに，胴体に加わった力の接触点を推定し，実際の力を加えた接触点との距離差を測定し，
+接触点推定が機能しているか検討する．}
+
+\subsection{本論文の構成}
+\large{
+本論文の構成を以下に示す．第2章ではSEAと4脚ロボットの設計，第3章ではロボットのモデリングと運動方程式，第4章では外乱オブザーバを用いた力推定手法，第5章では実機による力推定実験，第6章では接触点推定，第7章では結論を述べる．
+}
+
+\section{SEAを備えた4脚ロボットの設計}
+
+\large{
+本研究において制作したSEAを備えた4脚ロボットについて説明する．
+本研究ではこのロボットが実験の対象となる．
+最初に本研究で新たに制作したSEAについて説明する．
+その後に今回の実験で使用するロボットの構造および設計について説明を行う．}
+
+\subsection{SEAの構成}
+
+本研究のSEAは主にサーボモータ，ウレタンゴム，磁気エンコーダから構成される．
+その他の部品は3Dプリンタによって制作した．
+3Dプリンタの素材はPLAフィラメントを使用した．
+制作したSEAを図\ref{fig:1}に示す．
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=50mm]{SEApicture.jpg}
+ \caption{\large{SEA}}
+ \label{fig:1}
+\end{figure}
+
+関節部分に用いたサーボモータを図\ref{fig:2}に，サーボモータの特性を表\ref{tab:1}に示す．サーボモータは，位置制御に適している上にロボットのリンクやボディを支えるのに十分なトルクが発生させることができるものを選定した．
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=50mm]{motor.png}
+\caption{\large{サーボモータ\\(引用元:株式会社ベストテクノロジー https://www.besttechnology.co.jp/)}}
+\label{fig:2}
+\end{figure}
+ \begin{table}[H]
+    \caption{サーボモータの仕様}
+    \label{tab:1}
+    \centering
+    \large
+    \begin{tabular}{ll}
+        \hline
+        ストールトルク & 4.1[N・m]  \\ 
+        電源電圧 & 10～14.8[V] (Recommended 12[V])   \\ 
+        リンク方式 & RS-485 \\ \hline
+    \end{tabular}
+ \end{table}
+
+\vspace{\baselineskip}
+関節部分の弾性体にはウレタンゴムを用いた．
+ウレタンゴムを図\ref{fig:3}に，ウレタンゴムの寸法および物性を表\ref{tab:2}に示す．
+弾性体に使用するものは十分な機械的特性を持っていないと実験中の過剰な変形によって弾性を失いSEAの機能を損なう．
+したがって高弾性かつ耐摩耗性に優れるウレタンゴムを選定した．
+\vspace{\baselineskip}
+\begin{figure}[H]
+\centering
+\includegraphics[width=50mm]{labber.jpg}
+\caption{\large{ウレタンゴム(ORI P-10A W U801)\\(引用元:モノタロウ https://www.monotaro.com/)}}
+\label{fig:3}
+\end{figure}
+
+\begin{table}[H]
+    \caption{ウレタンゴムの寸法および物性}
+    \label{tab:2}
+    \centering
+    \large
+    \begin{tabular}{ll}
+        \hline
+        内径D & 9.8±0.2[mm]  \\ 
+        線径d & 2.4±0.09[mm]  \\ 
+        100\%モジュラス $\sigma_{100\%}$ & 12.5[Mpa] \\
+        引張強さ & 43.2[MPa] \\ \hline
+    \end{tabular}
+\end{table}
+\vspace{\baselineskip}
+使用した磁気エンコーダを図\ref{fig:4}に示す．
+磁気エンコーダは弾性体の伸び，SEAの弾性係数を測定する際に必要となる．
+ポジションセンサなどでも代用可能だが，センサの測定値にノイズが発生してしまうため，その部分を考慮し，磁気エンコーダを採用した．
+\vspace{\baselineskip}
+\begin{figure}[H]
+\centering
+\includegraphics[width=50mm]{AEAT-6012-A06.jpg}
+\caption{\large{磁気エンコーダ(AEAT-6012-A06)\\(引用元:Digikey https://www.digikey.jp/)}}
+\label{fig:4}
+\end{figure}
+
+
+\subsection{SEAの原理}
+SEAの原理について説明する．
+実際のSEAを図\ref{fig:5}，SEAの初期状態と動作時の様子を図\ref{fig:6}に示す．
+ウレタンゴムは図の黒丸で示されるねじを使い，モータとともに動作する内側部分とモータが関与しない外側部分に取り付けた．
+図中では省略しているが，ウレタンゴムは90度毎に取り付けられており，1つのSEAにつき4つ使用している．
+初期状態から動作時に変化する際，内側のウレタンゴムに角度変化$\theta$が生じる．
+このとき角度変化に対して逆方向にトルクが生じるため，磁気エンコーダの検出する角度$\theta$とトルクの関係を求めることができる．
+\begin{figure}
+    \centering
+    \includegraphics[width=50mm]{SEAlabber.jpg}
+    \caption{実際のSEA}
+    \label{fig:5}
+\end{figure}
+\begin{figure}[H]
+\centering
+  \begin{minipage}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[keepaspectratio, scale=0.4]{SEAgenri1.jpg}\\
+    \subcaption[a]{初期状態}
+  \end{minipage}
+  \begin{minipage}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[keepaspectratio, scale=0.4]{SEAgenri2.jpg}\\
+    \subcaption[b]{動作時}
+  \end{minipage}
+  \caption{SEAの動作}
+  \label{fig:6}
+\end{figure}
+\subsection{SEAの設計}
+SEAの設計のためのモデル図を図\ref{fig:7}に示す．
+また，各パラメータの詳細を表\ref{tab:3}に示す．
+
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=70mm]{SEAsekkei.jpg}
+\caption{\large{SEA動作時のモデル図}}
+\label{fig:7}
+\end{figure}
+\begin{table}[H]
+    \caption{SEAのモデルにおける各パラメータ}
+    \label{tab:3}
+    \centering
+    \large
+    \begin{tabular}{ll}
+        \hline
+        $R_F$ & モータ回転軸とリンク側のピンの距離[m]  \\ 
+        $r_F$ & モータ回転軸とモータ側のピンの距離[m]  \\ 
+        $\theta$ & SEA 動作時の角度[rad] \\ 
+        $l_{R0}$ & ゴムの初期長さ[m] \\
+        $l_R$ & 動作時の２つのピンを繋ぐゴムの長さ[m] \\
+        $f_R$ & ゴムの長さ方向に加わる力[N] \\
+        $T$ & SEA に加わるトルク[Nm] \\ \hline
+    \end{tabular}
+\end{table}
+\vspace{\baselineskip}
+ウレタンゴムの初期長さ$l_{R0}$はゴムの中心で評価すると次の式で表される．
+\vspace{\baselineskip}
+\begin{equation}
+    l_{R0}=\frac{\pi(D+d)}{2}
+\end{equation}
+\\
+ここで，Dはウレタンゴムの内径，dはウレタンゴムの線径である．
+　図\ref{fig:7}に示すSEA動作時のゴムの変位に焦点を当て，動作時にSEAに加わるトルクTを求める．図\ref{fig:7}において，$R_F$と$r_F$は次のようになる．
+\\
+ \begin{equation}
+     R_F=-
+     \begin{pmatrix}
+         R_Fcos\pi \\
+         R_Fsin\pi
+     \end{pmatrix}
+ \end{equation}
+ \begin{equation}
+     r_F=-
+     \begin{pmatrix}
+         r_Fcos(\pi+\theta) \\
+         r_Fsin(\pi+\theta)
+     \end{pmatrix}
+ \end{equation}
+\\
+このときの動作時の2つのピンを繋ぐゴムの長さについて考える．簡略化のためにゴムがピンを介して楕円で構成されていると考え, その半分の長さを評価する. 
+さらに, ピンの外周をゴムの中心線が通っていると想定する. このとき, ピンの外径を$d_p$とすると, 動作時のゴムの長さ$l_R$は次の式で求めることが出来る. 
+\\
+\begin{equation}
+    l_R=
+   \begin{Vmatrix}
+       R_F-r_F
+   \end{Vmatrix}
+    +\pi・\frac{d_p}{2}
+\end{equation}
+\\
+SEA動作時のゴムのひずみ$\varepsilon_R$は次のように表される．
+\\
+\begin{equation}
+    \varepsilon_R=\frac{l_R-l_{R0}}{l_{R0}}
+\end{equation}
+\\
+簡略化のためウレタンゴムの線形性を仮定した場合，ウレタンゴムの100\%モジュラス$\sigma_{100\%}$及びひずみを用いると，ウレタンゴムに加わる応力を$\sigma_R$とおくと次の式で表される．
+\\
+\begin{equation}
+    \sigma_R=\sigma_{100\%}\varepsilon_R
+\end{equation}
+操作時にウレタンゴムの長さ方向に加わる張力$f_{R1}$は次式となる．このとき，ゴムの断面積$A_R$について，$l_R$を考える際に半分の長さで評価したため，ゴムの断面積は2倍とする．
+\\
+\begin{equation}
+    f_R=\sigma_RA_R
+\end{equation}
+\begin{equation}
+    A_R=\frac{\pi d^2}{2}
+\end{equation}\\
+モデル図のSEA動作時に加わるトルクTは次の式で求められる．
+\begin{equation}
+    T=r_F f_R
+\end{equation}
+以上より，SEA動作時に加わるトルク$\tau_{SEA}$は以下の式で求められる
+\begin{equation}
+    T=\tau_{SEA}
+\end{equation}
+% \section{---に関する研究}
+% \section{---に関する研究}
+\subsection{SEAの弾性特性の決定}
+今回の研究で行う力推定においてSEAに作用するトルクが必要になるため，SEAの弾性特性を測定する．
+測定のために製作した実験装置を図\ref{fig:8}に示す．
+SEAを治具で固定しモータに角度指令値を与えることでトルクを発生させる．
+治具は3Dプリンタによって作成した．
+測定のために使用するセンサは6軸力覚センサを用いた．
+使用したセンサを図\ref{fig:9}に示す．
+弾性特性を測定することでSEAのトルク値と角度の関係式を求めることができる．
+関係式からSEAの弾性係数$k_x[(Nm/deg)^x]$を導出する．
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=80mm]{sokuteisouti.jpg}
+    \caption{弾性特性用実験装置}
+    \label{fig:8}
+\end{figure}
+
+\begin{figure}[H]
+   \centering
+   \includegraphics[width=50mm]{sensor.jpg}
+   \caption{6軸力覚センサ(ZEF-6A100-4-RCD)\\(引用元:株式会社ワコーテック\\https://wacoh-tech.com/zef\_sp/ZEF-6A100-4-RCD.html)}
+   \label{fig:9}
+\end{figure}
+
+実験は以下の手順で行った．\\
+1．SEAと力覚センサを3Dプリンタで作成した治具とねじを使用し組み合わせる．\\
+2．モータに角度指令値を与える．今回は0度から40度を1度刻みで与えた．\\
+3．力覚センサによってSEAに加わるトルク，磁気エンコーダによってSEAの角度変化を測定する．\\
+実験結果を図\ref{fig:10}に示す．
+図中の青点は，磁気エンコーダで読み取った角度とそのときにセンサで得られたトルクである．
+赤線は得られた測定結果から描いた近似曲線である．
+ゴムの非線形弾性を考慮して3次関数で描いた．
+図\ref{fig:10}に測定値と近似曲線の比較を示す．
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=120mm]{danseikeisuu2.jpg}
+\caption{弾性特性測定実験結果}
+\label{fig:10}
+\end{figure}
+この近似曲線は3次関数であるため次の式が得られる．得られた弾性係数$k_x$ ($x$=1,2,3)を表\ref{tab:4}に示す．
+%式入れる
+\begin{equation}
+    \tau_{SEA}=k_1\theta^3+k_2\theta^2+k_3\theta
+\end{equation}
+\begin{table}[H]
+    \caption{弾性係数}
+    \label{tab:4}
+    \centering
+    \large
+    \begin{tabular}{ll}
+        \hline
+        $k_1$ & $1.5111 \times 10^{-4}$ \\
+      $k_2$ & $-1.3159 \times 10^{-3}$ \\
+      $k_3$ & $7.4541 \times 10^{-2}$ \\ \hline
+    \end{tabular}
+\end{table}
+
+再度実験を行った結果再現性が得られたため，磁気エンコーダの角度を利用し，ゴムの非線形弾性を考慮したトルクを求めることができる．
+
+\subsection{4脚ロボット}%実際のロボット
+本研究で使用するSEAを関節に搭載したロボットを図\ref{fig:11}に示す．
+本研究で開発したロボットは各関節にSEAを備えた3リンクロボットマニピュレータを各脚に
+使用している．
+リンク，胴体部分はアルミ棒，3Dプリンタによって製作した．
+脚先に関しては滑りを抑えるためにゴム脚を取り付け，実験比較
+のために力覚センサを取り付けた．
+% 製作したロボットマニピュレータのパラメータを表2.5に示す．
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=120mm]{robot2.jpg}
+    \caption{製作した4脚ロボット}
+    \label{fig:11}
+\end{figure}
+% \begin{table}[H]
+% \caption{ロボットマニピュレータの各パラメータ}
+%     \centering
+%     \large
+%     \begin{tabular}{ll}
+%     \hline
+%     リンク1の長さ     & 0.20[m] \\
+%     リンク2の長さ     & 0.20[m] \\
+%     リンク1の質量     & 0.32[kg] \\
+%     リンク2の質量     & 0.28[kg] \\ \hline
+%     \end{tabular}
+%     \label{tab:my_label}
+% \end{table}
+%図と表を入れる
+\subsection{システム構成}
+ロボットのシステム構成を説明する．
+各SEAに備えられている磁気エンコーダはUSB変換モジュール(FT232H)と双方向ロジックレベル変換モジュールを介しPCで読み取っている．
+また，各モータは2線式のRS-485で通信を行い，また同ケーブルで電力供給を行う．
+センサの読み取りや制御プログラムはすべてMatlabで行う．
+\section{ロボットの運動方程式}
+
+% \subsection{---}
+% \subsection{---}
+\large{
+本章では，開発した4脚ロボットのモデルに基づき運動方程式を導出する．まず，4脚ロ
+ボットのモデルを設定し，基準座標系とロボット上に固定した各座標系間の変換行列を求
+める．次に，ロボット胴体と脚それぞれの場合において運動エネルギーとポテンシャル
+エネルギーを基準座標系で表現し，4脚ロボットの運動方程式を導出する．
+
+}
+\subsection{ロボットのモデル}
+\large{
+本研究で開発したロボット胴体と脚$i$ ($i=0,1,2,3$)，各関節$s$ ($s=1,2,3$)について
+各変数と座標系を図\ref{fig:12}，\ref{fig:13}のようにそれぞれ定義する．
+また，Denavit-Hartenberg (D-H) 法に基づき，脚$i$のD-Hパラメータを表\ref{tab:5}に示す．\\
+図\ref{fig:12}において，$\Sigma_G$は環境に固定した基準座標系を表す．以降の変数は特に記述がない
+限り基準座標系で表す．また，$\Sigma_B$と$\Sigma_{i0}$はロボット胴体上に固定した座標系
+であり，これらは順に胴体中心，脚$i$における第1関節に原点を持つ座標系である．
+また，$x_B$，$y_B$，$z_B$は，ロボットの胴体の中心位置ベクトルを表し，
+$\phi_r$，$\phi_p$，$\phi_y$は胴体の姿勢角をロール角，ピッチ角，ヨー角
+で表したものである．$\bm{f}_B \in \mathbb{R}^3$はロボット胴体が受ける未知力，$\bm{n}_B \in \mathbb{R}^3$は未知モーメントを表し，
+$r$はロボット胴体の半径を表す．
+図\ref{fig:13}において，$\Sigma_{i1}$は脚$i$の第2関節に原点を持つ
+リンク1上にある座標系であり，$\Sigma_{i2}$，$\Sigma_{i3}$も同様に定義される．
+$\theta_{is}$は脚$i$における第$s$関節の関節角度であり，
+$\bm{f}_{Li} \in \mathbb{R}^3$は脚$i$の先端が受ける未知力，$l_s$は
+リンク$s$の関節間距離を表す．定義した各変数において，ロボット胴体位置，
+姿勢角，各SEAにおける関節角度は本研究においてセンサ及びセンサ取得力の
+計算により測定可能な値とする．
+}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=100mm]{robotmodel.png}
+    \caption{4脚ロボットのモデル}
+    \label{fig:12}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=100mm]{legmodel.png}
+    \caption{脚iにおけるモデル}
+    \label{fig:13}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{脚$i$のDHパラメータ}
+    \label{tab:5}
+    \large
+    \begin{tabular}{c|c|c|c|c}
+      \hline
+      Link & $a_s$ & $\alpha_s$ & $d_s$ & $\theta_{is}$ \\
+      \hline
+      1 & $l_1$ & $\pi/2$ & 0 & $\theta_{i1}$ \\
+      2 & $l_2$ & 0 & 0 & $\theta_{i2}$ \\
+      3 & $l_3$ & 0 & 0 & $\theta_{i3}$ \\
+      \hline
+    \end{tabular}
+\end{table}
+
+\subsection{座標変換行列}
+\large{設定したモデルより，ロボット上に固定したすべての座標系と基準座標系と関連付ける．
+そのために基準座標系からロボット胴体座標系への変換を行う．$\Sigma_G$，$\Sigma_B$間の
+回転行列はZYX軸における基本回転行列の積として得られる．その回転行列$^G R_B$は
+\begin{equation}
+^G R_B =
+\begin{bmatrix}
+C_{\phi_p} C_{\phi_y} & -C_{\phi_p} S_{\phi_y} & S_{\phi_p} \\
+S_{\phi_r} S_{\phi_p} C_{\phi_y} + C_{\phi_r} S_{\phi_y} & -S_{\phi_r} S_{\phi_p} S_{\phi_y} + C_{\phi_r} C_{\phi_y} & -S_{\phi_r} C_{\phi_p} \\
+-C_{\phi_r} S_{\phi_p} C_{\phi_y} + S_{\phi_r} S_{\phi_y} & C_{\phi_r} S_{\phi_p} S_{\phi_y} + S_{\phi_r} C_{\phi_y} & C_{\phi_r} C_{\phi_p}
+\end{bmatrix}
+\end{equation}
+で表される．このとき$S$はsin，$C$はcosを表す．
+$\Sigma_G$，$\Sigma_B$間の同時変換行列を$T_B$，胴体位置ベクトル
+を$\bm{P}_B = \begin{bmatrix} x_B & y_B & z_B \end{bmatrix}^T$と
+おくと，$\Sigma_G$，$\Sigma_B$間の同次変換行列は次のように得られる．
+\begin{equation}
+T_B = \begin{bmatrix} {}^G R_B & \bm{P}_B \\ \bm{O}_{1 \times 3} & 1 \end{bmatrix}
+\end{equation}
+次に，脚$i$の第$s$関節における座標系$\Sigma_{is}$と基準座標系$\Sigma_G$間の同次変換行列を求める．
+胴体中心から第1関節への変換は脚取り付け位置までの平行移動$\left(\pm \frac{r}{\sqrt{2}}, \pm \frac{r}{\sqrt{2}}, 0\right)$，
+脚の$x$軸，$y$軸を胴体に対して90°回転させた固定姿勢をとるように定義し，これらの平行移動と固定回転
+から胴体座標系$\Sigma_B$から$\Sigma_{i0}$への同次変換行列$T_{i0}$を構成する．
+$\Sigma_{i0}$を，$\Sigma_G$で記述する同次変換行列$T_{i0}$を求めると，次のようになる．
+\begin{equation}
+    T_{i0} = T_B \, {}^B A_{i} \, {}^{i} A_{i0}
+\end{equation}
+ただし，胴体中心から各脚の第1関節への平行移動の変換行列${}^B A_{i}$，回転の変換行列${}^{i} A_{i0}$は次のように表される．
+\[
+{}^B A_{0} =
+\begin{bmatrix}
+0 & -1 & 0 & \frac{r}{\sqrt{2}} \\
+1 & 0 & 0 & \frac{r}{\sqrt{2}} \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\]
+\[
+{}^B A_{1} =
+\begin{bmatrix}
+0 & -1 & 0 & -\frac{r}{\sqrt{2}} \\
+1 & 0 & 0 & \frac{r}{\sqrt{2}} \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\]
+\[
+{}^B A_{2} =
+\begin{bmatrix}
+0 & 1 & 0 & -\frac{r}{\sqrt{2}} \\
+-1 & 0 & 0 & -\frac{r}{\sqrt{2}} \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\]
+\[
+{}^B A_{3} =
+\begin{bmatrix}
+0 & 1 & 0 & \frac{r}{\sqrt{2}} \\
+-1 & 0 & 0 & -\frac{r}{\sqrt{2}} \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\]
+\[
+{}^{i} A_{i0} =
+\begin{bmatrix}
+C_{\theta_{i_1}} & 0 & S_{\theta_{i_1}} & 0 \\
+S_{\theta_{i_1}} & 0 & -C_{\theta_{i_1}} & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\]
+さらに，$\Sigma_{i1}$，$\Sigma_{i2}$，$\Sigma_{i3}$に対しても同様に同次変換行列を求める．
+これらを$\Sigma_G$で記述する同時変換行列をそれぞれ$T_{i1}$，$T_{i2}$，$T_{i3}$とおくと，次のようになる．
+\begin{equation}
+    T_{i1} = T_B \,{}^{i0} A_{i1}
+\end{equation}
+\begin{equation}
+    T_{i2} = T_{i1} \,{}^{i1} A_{i2}
+\end{equation}
+\begin{equation}
+    T_{i3} = T_{i2} \,{}^{i2} A_{i3}
+\end{equation}
+ここで，
+\[
+{}^{i0} A_{i1} =
+\begin{bmatrix}
+C_{\theta_{i2}} & -S_{\theta_{i2}} & 0 & l_1 \\
+S_{\theta_{i2}} & C_{\theta_{i2}} & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\]
+\[
+{}^{i1} A_{i2} =
+\begin{bmatrix}
+C_{\theta_{i3}} & -S_{\theta_{i3}} & 0 & l_2 \\
+S_{\theta_{i3}} & C_{\theta_{i3}} & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\]
+\[{}^{i2} A_{i3} =
+\begin{bmatrix}
+1 & 0 & 0 & l_3 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\]
+}
+
+\subsection{ラグランジアン導出}
+
+本研究で扱う4脚ロボットのラグランジアンは，胴体および各脚リンクの運動エネルギと重力ポテンシャルエネルギから構成される．
+一般化座標を
+\begin{equation*}
+q =
+\begin{bmatrix}
+x_B & y_B & z_B & \phi_r & \phi_p & \phi_y &
+\theta_0^\mathrm{T} & \theta_1^\mathrm{T} & \theta_2^\mathrm{T} & \theta_3^\mathrm{T}
+\end{bmatrix}^\mathrm{T}
+\in \mathbb{R}^{18}
+\end{equation*}
+と定義する．ここで，$x_B,y_B,z_B$ は胴体重心位置，$\phi_r,\phi_p,\phi_y$ は胴体のロール・ピッチ・ヨー角，
+$\theta_i = [\theta_{i1},\theta_{i2},\theta_{i3}]^\mathrm{T}$ は脚 $i$ の関節角である．
+
+まず，各脚について，同次変換行列を用いて各リンクの重心位置ベクトル $P_{is}(q) \in \mathbb{R}^3$ を表す．
+脚 $i$ のリンク $s$ に対して，その世界座標系における重心位置 $r_{C,is}(q)$ は，
+胴体座標系から脚ベース座標系，さらに各関節座標系への同次変換の積と，リンク内の局所重心位置ベクトルを用いて表される．
+各重心の速度ベクトル $v_{C,is}(q,\dot q)$ は，位置ベクトルのヤコビアンを用いて
+\begin{equation}
+v_{C,is}(q,\dot q)
+=
+\frac{\partial r_{C,is}(q)}{\partial q}\,\dot q
+\end{equation}
+と計算する．
+
+このとき，4脚ロボットの運動エネルギ $K$ は，胴体および全リンクの並進運動エネルギと各リンクの回転運動エネルギの和として
+\begin{equation}
+K(q,\dot q)
+=
+\sum_{i=1}^{4}\sum_{s} \frac{1}{2} m_{is}\, v_{C,is}^\mathrm{T} v_{C,is}
++
+\sum_{i=1}^{4}\sum_{s} \frac{1}{2} J_{is}\, \dot\theta_{is}^2
++
+\frac{1}{2} m_B v_B^\mathrm{T} v_B
+\end{equation}
+と表される．ここで，$m_{is}$ は脚 $i$ のリンク $s$ の質量，$J_{is}$ はその慣性モーメント，$m_B$ は胴体質量，$v_B(q,\dot q)$ は胴体重心速度である．
+胴体重心速度も同様に
+\begin{equation}
+v_B(q,\dot q)
+=
+\frac{\partial r_B(q)}{\partial q}\,\dot q
+\end{equation}
+として求める．
+
+重力ポテンシャルエネルギ $U$ は，各重心の鉛直方向位置 $z$ 成分を用いて
+\begin{equation}
+U(q)
+=
+\sum_{i=1}^{4}\sum_{s} m_{is} g\, r_{C,is}^{(z)}(q)
++
+m_B g\, r_B^{(z)}(q)
+\end{equation}
+と定義する．ここで，$g$ は重力加速度，$r_{C,is}^{(z)}$ および $r_B^{(z)}$ はそれぞれリンク重心および胴体重心位置の $z$ 成分である．
+
+以上より，4脚ロボット全体のラグランジアンは
+\begin{equation}
+L(q,\dot q) = K(q,\dot q) - U(q)
+\end{equation}
+として与えられる．
+
+\subsection{運動方程式の導出}
+上記で求めたラグランジアンから4脚ロボットの運動方程式を導出する．
+各SEAにおける関節トルクを$\bm{\tau} = [\bm{\tau}_{L0}^T, \ldots, \bm{\tau}_{L3}^T]^T \in \mathbb{R}^{12}$とおき，
+胴体及び各脚における慣性行列を$\bm{J}(\bm{q})$，関節トルクベクトルを一般化力にする変換行列を$\bm{P}$，ロボット胴体への未知外力，未知モーメントと
+地面から受ける未知反力を表す外力ベクトルを$\bm{f} = [\bm{f}_B^T,\bm{n}_B^T, \bm{f}_{L0}^T, \ldots, \bm{f}_{L3}^T]^T$とすると次のように表すことができる．
+\begin{equation}
+\frac{d}{dt} \left( \frac{\partial L}{\partial \dot{\bm{q}}} \right)^T - \left( \frac{\partial L}{\partial \bm{q}} \right)^T = \bm{P} \bm{\tau} + \bm{J}(\bm{q}) \bm{f}
+\label{eq:lagrange}
+\end{equation}
+行列 $J(q)$ は，外力ベクトル $\bm{f}$ を一般化力に変換する行列であり，胴体および脚に関する慣性行列である．$J(q)$ の具体的な構造としては，
+\begin{equation}
+J(q) =
+\begin{bmatrix}
+J_{\mathrm{body}}(q) &
+J_{\mathrm{leg}}(q)
+\end{bmatrix}^T
+\end{equation}
+のように，胴体に関する部分と脚に関する部分に分けて考えた．
+ここで，
+\begin{itemize}
+  \item $J_{\mathrm{body}}(q)$：胴体外力・外モーメントを一般化力に変換する部分
+  \item $J_{\mathrm{leg}}(q)$：各脚先力を一般化力に変換する部分
+\end{itemize}
+であり，それぞれ一般化座標$q$との関係を表すヤコビアンである．\\
+また，行列 $P$ は関節トルク $\tau \in \mathbb{R}^{12}$ を一般化力 $\mathbb{R}^{18}$ に変換する変換行列であり，次のように表される．
+
+\begin{equation}
+P = \begin{bmatrix}
+O_{12 \times 6} ,I_{12 \times 12}
+\end{bmatrix}^T 
+\end{equation}
+ここで，$O_{m\times n}$，$I_{m\times n}$はそれぞれ$m$行$n$列の零行列及び単位行列である．さらに，式(\ref{eq:lagrange})を変形することで次のロボットの運動方程式が得られる．
+\begin{equation}
+\bm{M}(\bm{q}) \ddot{\bm{q}} + \bm{h}(\bm{q}, \dot{\bm{q}}) + \bm{g}(\bm{q}) = \bm{P} \bm{\tau} + \bm{J}(\bm{q}) \bm{f}
+\label{eq:motion}
+\end{equation}
+ここで，$\bm{M}(\bm{q}) \ddot{\bm{q}}$は慣性力，$\bm{h}(\bm{q}, \dot{\bm{q}})$は遠心力及びコリオリ力，$\bm{g}(\bm{q})$は重力負荷を表す項である．
+\vspace{\baselineskip}
+
+\section{外乱オブザーバを用いた力推定手法}
+
+本章では，開発したロボットに対し，外力の推定を行うために構成した外乱オブザーバについて説明する．
+前章で述べた4脚ロボットに対し外乱オブザーバを適用する．
+
+\subsection{外乱オブザーバとは}
+今回の実験では4脚ロボットの外力の推定を行うために外乱オブザーバの設計を行った．
+ロボットにおける外乱オブザーバは，摩擦力，リンク間での干渉による力などの制御対象に対して動きを妨げる外乱を，オブザーバと呼ばれる状態観測器を導入することで外乱を推定し，推定値から補償を行うことができるものである．
+
+\subsection{4脚ロボットの運動における外乱オブザーバ}
+外乱のみでなく入力に不確かさを含む場合における外乱オブザーバの安定化手法\cite{11}を適用し，開発したロボットに対し外乱オブザーバを構成する．
+ここで，関節角の微小変化と手先の位置や姿勢変化の関係をヤコビアンで線形的に表現する事ができる．
+そのため，外力で起きた微小変化をヤコビアン行列を用いて関節空間の外乱として表現できる．
+(3.13)式より，次のように式変形を行う．\\
+\begin{equation}
+\ddot{\bm{q}} = \bm{M}^{-1} \{ \bm{P} \bm{\tau} - \bm{h} - \bm{g} + \bm{J}(\bm{q}) \bm{f} \}
+\label{eq:qddot}
+\end{equation}
+次に外乱をまとめた項を新しく定義する．
+\begin{equation}
+\bm{d} = \bm{M}^{-1} \bm{J}(\bm{q}) \bm{f}
+\label{eq:disturbance}
+\end{equation}
+$\hat{\bm{d}}$を推定値とおくと外乱オブザーバは次のように設計される．
+\begin{equation}
+\dot{\hat{\bm{d}}} = \frac{\bm{d} - \hat{\bm{d}}}{T} = \frac{\ddot{\bm{q}} - \bm{M}^{-1} (\bm{P} \bm{\tau} - \bm{h} - \bm{g}) - \hat{\bm{d}}}{T}
+\label{eq:dob}
+\end{equation}
+ここで$T$は正の定数である．本実験では0.3とした．次に新しい変数$\hat{\bm{d}_0}$を次のように設定した．
+\begin{equation}
+\hat{\bm{d}_0} = \hat{\bm{d}} - \frac{\dot{\bm{q}}}{T}
+\label{eq:d0}
+\end{equation}
+$\hat{\bm{d}_0}$は4脚ロボットにおける推定値である．式\eqref{eq:d0}を時間微分したものを式\eqref{eq:dob}に代入することでロボットマニピュレータにおける外乱オブザーバを設計できる．代入したものを次に示す．
+\begin{equation}
+\dot{\hat{\bm{d}_0}} = \frac{-\bm{M}^{-1} (\bm{P} \bm{\tau} - \bm{h} - \bm{g}) - \frac{\dot{\bm{q}}}{T} - \hat{\bm{d}_0}}{T}
+\label{eq:d0dot}
+\end{equation}
+推定される外乱は次の式で表される．
+\begin{equation}
+\hat{\bm{d}} = \hat{\bm{d}_0} + \frac{\dot{\bm{q}}}{T}
+\label{eq:dhat}
+\end{equation}
+よって推定値$\hat{\bm{d}}$を式\eqref{eq:disturbance}に代入することで外力$\hat{\bm{f}}$は次のように求まる．
+\begin{equation}
+\hat{\bm{f}} = \bm{J}(\bm{q})^{-1} \bm{M} \hat{\bm{d}}
+\label{eq:fhat}
+\end{equation}
+この外乱オブザーバを使用することで，4脚ロボットにおける胴体外力，外力モーメント，脚先反力の推定が可能となる．
+
+\section{実機による力推定実験}
+
+本章では，制作した4脚ロボットの実機で外乱オブザーバを用いた力の推定実験を行う．この実験により，SEAを用いた力推定の有効性を確認する．
+
+\subsection{実験概要}
+図\ref{fig:11}に示した4脚ロボットを用いて，外乱オブザーバを適用した力推定実験を行う．脚先に取り付けた力覚センサの値と
+提案した外乱オブザーバによる推定値の比較を行う．4脚ロボットの物理パラメータを表\ref{tab:6}に示す．%表にロボットパラメータ挿入
+
+本章では，4脚ロボットを用いて歩行動作を行い，歩行動作中に任意のタイミングで手動でロボット胴体に外力を加える．
+胴体部に加えた外力，外力モーメント，脚先反力を未知力として外乱オブザーバで推定を行う．
+今回の実験において，歩行方法は胴体外力による姿勢崩れが起きにくいように，3脚を常に地面に接地させ，その設置部分の
+三角形に常に重心が入るように脚を運ぶというクリープ歩容を用いた．
+
+\begin{table}[H]
+  \centering
+  \caption{ロボットの主要パラメータ}
+  \label{tab:6}
+  \begin{tabular}{lcc}
+    \hline
+    胴体重量 &   0.71 kg \\
+    胴体長さ &   0.24 m \\
+    総重量   &  5.99  kg \\
+    \hline
+    脚部リンク1長さ &   0.099 m \\
+    脚部リンク2長さ &  0.16 m \\
+    脚部リンク3長さ &  0.20 m \\
+    脚部リンク1重さ &   0.32 kg \\
+    脚部リンク2重さ &  0.40 kg \\
+    脚部リンク3重さ&  0.60 kg \\
+    \hline
+  \end{tabular}
+\end{table}
+
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.75\linewidth]{creepinggait.jpg} % 画像ファイル名を修正
+%   \caption{クリープ歩容}
+%   \label{fig:creeping-gait}
+% \end{figure}
+
+\subsection{実験結果}
+実際に実験を行った際の測定結果について，まず各脚先の力の推定とセンサ測定値の比較を
+図\ref{fig:14}に示す．図\ref{fig:14}において，
+赤線がセンサによる測定値，青線が推定値である．その後，胴体に加わる力を
+図\ref{fig:15}に示す．ロボット胴体に対する外力は10秒，35秒付近で加えた．
+使用しているセンサの仕様上，基準座標系$\Sigma_G$の$z$軸方向の力のみの検出になるため
+比較を行うために，脚先および胴体に働く力は，4脚ロボットモデルにおける基準座標系$\Sigma_G$
+の$z$軸方向に働く力を各図に示している．
+
+\clearpage
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{forcesleg0.jpg}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{forcesleg1.jpg}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{forcesleg2.jpg}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{forcesleg3.jpg}
+  \caption{脚先反力推定結果}
+  \label{fig:14}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{bodyforce}
+  \caption{胴部外力推定結果}
+  \label{fig:15}
+\end{figure}
+
+\newpage
+\subsection{考察}
+図に示す実験結果より，歩行時のロボット脚先反力推定については，最大で約5N程度の誤差
+が確認されたものの，力覚センサによる測定値と同様の増減傾向を示した．
+また，胴体に外力を加えた10秒および35秒付近では，脚先反力と胴体外力の両方について，
+力覚センサの測定値に追従した変化が推定結果にも表れていることが確認できた．
+脚先反力に関しては精度よく推定できた一方で，胴体外力の推定精度は不安定であった．
+その主な原因は，すべての未知力を同時に推定しているため，検出された外乱を脚先反力と胴体外力の
+どの成分として割り当てるかが不確定になりやすいことが考えられる．
+さらに，歩行に伴うロボット姿勢の変化により，外力を誤検出する場合がある．
+その他の要因としては，ロボット駆動時の部品間の干渉による関節トルク検出の不安定性，
+ゴムのヒステリシス特性の完全な補償が3次関数では不十分であること，
+磁気エンコーダのノイズ，および弾性体の伸び量計測精度のばらつきが挙げられる．
+\section{接触点推定}
+\subsection{推定アルゴリズム}
+提案した外乱オブザーバによって，4脚ロボットにおける脚先反力，胴体に加わる未知外力を推定誤差が発生するが
+推定可能であることを示した．ここで，得られた胴体への力とモーメントの情報を用いて力の作用線と物体表面の
+交点から接触点位置の推定を行う．先行研究\cite{14}では，力覚センサを用いて物体に作用する力とモーメント
+を計測し，力の作用線と物体表面の交点から接触点位置を推定した．しかしこの手法は本研究で扱うような滑らか
+でない面を含むロボット体表面に対して適用できない．そこで，本研究ではレイトレーシング法に基づいた
+接触点推定\cite{15}を行う．つまり，ロボット胴体の形状をポリゴン（多数の三角ポリゴンからなる多面体）
+で表し，このポリゴンを用いて接触点推定を提案する．この手法によって力覚センサを必要とすることなく接触点推定
+を行うことができる．
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=120mm]{polygon.png}
+    \caption{接触点推定モデル}
+    \label{fig:16}
+\end{figure}
+
+\subsection{推定手順}
+ここで，提案する接触点推定のモデル図を図\ref{fig:16}に示す．ここで，$\bm{p}$は
+ロボット胴体上の接触点，$O$は胴体中心，$R$はロボット胴体を完全に内包する仮想球の半径，
+$\bm{r}$はこの仮想球と力の作用線の交点である．本研究では，次の手順で接触点推定を行う．
+\begin{enumerate}
+\item 力とモーメントの推定
+\item 力の作用線と仮想球との交差判定
+\item 力の作用線とポリゴンとの交差判定
+\end{enumerate}
+これらの手順によってロボット胴体上の接触点$\bm{p}$を算出することができる．
+
+\subsection{推定手法}
+本研究では，接触点推定のためにロボット胴体の形状をポリゴンで表しておく必要がある．
+接触点は，胴体形状のポリゴンと，外力及び外力モーメントから求めた半直線との交点から推定できる．
+ただし胴体形状は変形しない，接触点においてモーメントは発生しない，引張り方向の力は発生しない，
+という条件の下で推定される．
+手順1の力とモーメントの推定については，5章で求めた実験結果を利用する．
+次に手順2の交差判定から説明する．力の作用線と仮想球との交差判定を行う．仮想球の方程式が
+\begin{equation}
+\|\bm{r}\|^2 - R^2 = 0
+\end{equation}
+として与えられるとき，力の作用線$\bm{r}$は$\lambda$を未知数として
+\begin{equation}
+\bm{r} = \bm{r}_0 + \lambda \bm{f}_B
+\end{equation}
+で表される．ただし，
+\begin{equation}
+\bm{r}_0 := \frac{\bm{f}_B \times \bm{n}_B}{\|\bm{f}_B\|^2}
+\end{equation}
+である．ここで，引張方向への力は発生しないという条件から，
+\begin{equation}
+\bm{f}_B \cdot \bm{r} \leq 0
+\end{equation}
+である．このとき式を満たす$\lambda$は
+\begin{equation}
+\lambda = \frac{-\sqrt{R^2 - \|\bm{r}_0\|^2}}{\|\bm{f}_B\|}
+\end{equation}
+となる．
+
+次に手順3のポリゴンとの交差判定について説明する．力の作用線と三角ポリゴンの交差判定を行い，
+接触点$\bm{p}$を推定する．接触点$\bm{p}$は，三角ポリゴンの各頂点の位置ベクトル
+を$\bm{V}_0$, $\bm{V}_1$, $\bm{V}_2$とすると，$u$，$v$を未知数として
+\begin{equation}
+\bm{p} = (1 - u - v) \bm{V}_0 + u \bm{V}_1 + v \bm{V}_2
+\end{equation}
+となる．ここで
+\begin{equation}
+u \geq 0, \quad v \geq 0, \quad u + v \leq 1
+\end{equation}
+を満たす．この式を満たす時，接触点$\bm{p}$は三角ポリゴンの三角形内部または辺上にある．
+この力の作用線およびポリゴンとの交差判定により，接触点$\bm{p}$の算出ができる．
+
+\subsection{実験概要}
+提案した推定手法を使用して，接触点推定を行う．
+今回使用した胴体ポリゴンを図\ref{fig:17}に示す．
+今回の実験において，外力を加えた箇所はロボット胴体上部表面の中心であったため，
+その場所を理想接触点とし，推定した接触点と理想接触点との距離誤差を$xyz$方向それぞれ測定する．
+ここで，接触点推定に使用する力とモーメントの推定値は，5章で求めた実機による力推定結果を使用する．
+5章で求めた胴部外力，モーメントの結果を図\ref{fig:18}に示す．この結果は，センサによって取得不可能な$x$，$y$方向の胴部外力，
+およびモーメントの推定結果を含むため，5章のようにセンサ値の比較対象は存在しない．
+
+
+
+
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{bodypolygon}
+  \caption{胴体ポリゴンモデル}
+  \label{fig:17}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=150mm]{bodyforcemoment.jpg}
+    \caption{胴体外力・モーメント推定結果}
+    \label{fig:18}
+\end{figure}
+
+
+\subsection{実験結果}
+実験概要に従って，実際に接触点推定を行った．
+今回接触点があるかどうかの当たり判定は，
+推定した力の大きさによって接触の可否を評価した．推定において
+今回は外力を加えた方向である基準座標系における$z$軸方向における胴体外力の推定値が10N以上の大きさの時に外力が接触していると判断し，
+推定を行った．結果を図\ref{fig:19}に示す．
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{kyorigosa-xyz}
+  \caption{接触点推定誤差}
+  \label{fig:19}
+\end{figure}
+
+\subsection{考察}
+実機による力とモーメント推定結果から接触点推定を行うことができた．
+しかし，$xy$方向の推定誤差は約10mmであった．別の問題点として，胴体の姿勢変化に伴う外力推定誤差の影響により，非接触時にも接触点を誤検知する問題が生じた．
+これは，モデリング誤差，胴体および各関節角度検出の不安定性，SEA弾性係数の非線形特性の完全な補償が不十分であることが主な原因である．
+また外乱オブザーバにより胴部外力，およびモーメントを推定したが，SEAを使用している影響から歩行時の姿勢や胴部位置が不安定になることが，推定精度に問題を与えていることが考えられる．
+
+\section{結言}
+本研究では，すべての関節にSEAを用いた4脚ロボットを開発し，
+ロボットのモデリングおよび外乱オブザーバを構成した．
+その後，外乱オブザーバを用いて，各脚における脚先反力，ロボットへの胴体への外力，
+モーメントを推定した．次に，胴体に加わる外力，モーメント推定による情報から，
+外力が加わる未知の接触点の推定を行った．
+実機による推定の結果として，胴体外力の推定精度が不安定であることが確認されたため，
+接触点推定にも問題が発生してしまった．実用化のためには推定誤差の10Nという値は大きいため，
+今後の課題として，外力およびモーメント推定の精度向上が挙げられる．
+% \chapter{実機による接触点推定実験}
+
+% \section{はじめに}
+
+% 本章では，制作した4脚ロボットの実機で接触点推定実験をおこなう．5章で求めた未知力推定結果
+% を用いて，接触点推定を行い，実際の接触点との距離誤差を測定し，推定の有効性を確認する．
+
+% \section{実験概要}
+
+% 5章で求めた力推定結果を用いて，6章で述べた推定手法を
+
+% \section{実験結果}
+
+% \section{考察}
+
+%=====================================================================================
+\section*{謝辞} %章を付けずにタイトル表示
+\addcontentsline{toc}{section}{謝辞} %章立てせずに目次に追加するおまじない
+本論文を作成するにあたり，多くのみなさまにご協力いただきましたことに感謝の意を表します．
+研究に関して終始ご指導ご鞭撻を賜りました福井大学工学研究科梅本和希准教授に心から感謝いたします．
+同じ研究室の同期として切磋琢磨し合った上田崇人氏，牛田和希氏，不破淳太氏に深く感謝いたします．
+また，共同で研究に携わっていただいた塚田泰生氏をはじめとした後輩方にも多大なるご支援をいただきましたことに感謝申し上げます．
+最後に，これまで暖かく見守り，充実した学生生活を支援して下さった両親に対し，深い感謝の意を表して謝辞と致します．
+
+%=====================================================================================
+
+
+
+\begin{thebibliography}{10}
+\bibitem{0}土肥健純,"医療分野におけるロボット技術",1990,日本ロボット学会誌8巻5号
+\bibitem{1} C.Dario Bellicoso.Fabian Jenelten,Christian Gehring,and Marco Hutter,“Dynamic Locomotion Through Online Nonlinear Motion Optimization for Quadrupedal Robots”,IEEE Robotics and Automation Letters (Volume:3),2018,pp2261-2268
+
+\bibitem{2} Shamel Fahmi, Carlos Mastalli,Michele Focchi,and Claudio Semini,“Passive Whole Body Control for Quadruped Robots: Experimental Validation Over Challenging Terrain”,IEEE Robotics and Automation Letters(Volume:4),2019,pp2553-2560
+
+\bibitem{3}Quan Nguyen, Matthew J. Powell, Benjamin Katz, Jared Di Carlo, and Sangbae Kim “Optimized Jumping on the MIT Cheetah 3 Robot”, 2019 International Conference on 
+Robotics and Automation (ICRA), 2019
+
+\bibitem{4}G. A. Prattand M. M. Williamson,“Series elastic actuators,”in Proc. IEEE/RSJ Int.Conf.Intell. Robots Syst. Human Robot Interact. Cooperative Robots, 1995,vol.1, pp.399–406.
+
+\bibitem{5}D. W. Robinson,“Design and analysis of series elasticity in closed-loop actuator force control,”Ph.D. dissertation, Massachusetts Inst.Technol,Cambridge,MA, USA,2000.
+
+\bibitem{6}S. Wolf et al., “Variable stiffness actuators: Review on design and components,”IEEE/ASME Trans.Mechatronics, vol. 21, no. 5, pp. 2418–2430, Oct. 2016
+
+\bibitem{7}J. Hurst, A. Rizzi, and D. Hobbelen, “Series elastic actuation: Potential and pitfalls,” in Proc. Int. Conf. Climbing Walking Robots, 2004.
+
+\bibitem{8}A. Albu-Sch¨affer, C. Ott, and G. Hirzinger, A Unified Passivity Based Control Framework for Position, Torque and Impedance Control of Flexible Joint Robots. Berlin, Germany: Springer, 2007, pp. 5–21.
+
+\bibitem{9}Kuei-You Lin,Chia-Cheng,Chao-Chieh,"Improving the Dynamic Force Control of Series Elastic Actuation Using Motors of High Torque-to-Inertia Ratios",IEEE Access(Volume:8),2020
+
+\bibitem{10} Y. Park, N. Paine, and S. Oh, “Development of force observer in series elastic actuator for dy
+namic control,” IEEE Transactions on Industrial Electronics, vol. 65, no. 3, pp. 2398-2407, Mar. 
+2018. 
+
+\bibitem{11} Y. Sun et al., “Real-Time Estimation of Sensorless Planar Robot Contact Location and Force,” Journal of Robotics and Mechatronics, Vol. 29, No. 3, 2017.
+
+\bibitem{12} L. Manuelli and R. Tedrake, “Localizing External Contact Using Proprioceptive Sensors,” ICRA 2016.
+
+\bibitem{13}Kazuki Umemoto, Takahiro Endo, Fumitoshi Matsuno, Tadashi Egami. Stability 
+analysis of a control system with nonlinear input uncertainty based on disturbance 
+observer. International Journal of Robust and Nonlinear Control. Volume30. 25 July 
+2020:4433-4448
+
+\bibitem{14} J. K. Salisbury, “Interpretation of contact geometries from force measurements,” IEEE Interna
+tional conference on robotics and automation, pp. 204-247, Mar. 1984. 
+
+\bibitem{15} T. Moller and B. Trumbore, “Fast, minimum storage ray-triangle intersection,” Journal of 
+Graphics Tools, vol. 2, no. 1, pp. 21-28, Jan. 1997. 
+
+
+
+\end{thebibliography}
+\addcontentsline{toc}{section}{参考文献} %章立てせずに目次に追加するおまじない
+% \bibliography{bibtexファイル名} %bibtexファイルの読み込み
+% \bibliographystyle{junsrt} %本文に\cite{}を入れることで，参考文献表示
+
+\end{document}
